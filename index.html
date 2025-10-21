@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rede de Emergência Comunitária</title>
+<style>
+  /* Reset e estilo base */
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body { font-family: Arial, sans-serif; background: #f0f4f8; }
+
+  header { background: #ff4b3c; color: white; text-align: center; padding: 1rem; font-size: 1.5rem; }
+  
+  .addAlert {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 1rem; background: #fff; margin: 1rem; border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .addAlert input, .addAlert select, .addAlert button {
+    width: 90%; padding: 0.7rem; margin: 0.5rem 0; border-radius: 10px; border: 1px solid #ccc;
+  }
+  .addAlert button { background: #ff4b3c; color: white; border: none; cursor: pointer; }
+  .addAlert button:hover { background: #e03b2d; }
+
+  .container {
+    display: flex; flex-wrap: wrap; justify-content: center; padding: 1rem;
+    gap: 1rem;
+  }
+
+  .alertCard {
+    background: white; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    padding: 1rem; width: 300px; display: flex; flex-direction: column; transition: transform 0.2s;
+  }
+  .alertCard:hover { transform: scale(1.03); }
+
+  .alertCard h3 { margin-bottom: 0.5rem; }
+  .alertCard button { margin-top: 0.5rem; width: 100%; padding: 0.5rem; border-radius: 10px; border: none; background: #ff4b3c; color: white; cursor: pointer; }
+  .alertCard button:hover { background: #e03b2d; }
+
+  .chat { display: none; flex-direction: column; margin-top: 0.5rem; }
+  .chat input { padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 5px; border: 1px solid #ccc; width: 100%; }
+  .chatMessages { background: #e0f7fa; border-radius: 10px; padding: 0.5rem; max-height: 120px; overflow-y: auto; }
+
+  /* Responsividade */
+  @media (max-width: 768px) {
+    .alertCard { width: 90%; }
+    .addAlert input, .addAlert select, .addAlert button { width: 95%; }
+  }
+</style>
+</head>
+<body>
+<header>Rede de Emergência Comunitária</header>
+
+<div class="addAlert">
+  <input type="text" id="alertDesc" placeholder="Descrição do alerta...">
+  <select id="alertType">
+    <option value="medical">Emergência Médica</option>
+    <option value="fire">Incêndio</option>
+    <option value="electric">Problema Elétrico</option>
+    <option value="other">Outro</option>
+  </select>
+  <button onclick="addAlert()">Criar Alerta</button>
+</div>
+
+<div class="container" id="alertContainer"></div>
+
+<script>
+const alertContainer = document.getElementById('alertContainer');
+
+function addAlert() {
+  const desc = document.getElementById('alertDesc').value.trim();
+  const type = document.getElementById('alertType').value;
+  if (!desc) return alert("Digite a descrição do alerta!");
+
+  const card = document.createElement('div');
+  card.className = 'alertCard';
+
+  let color = '#ff4b3c';
+  if(type === 'medical') color = '#4caf50';
+  else if(type === 'fire') color = '#ff9800';
+  else if(type === 'electric') color = '#2196f3';
+
+  card.innerHTML = `
+    <h3 style="color:${color}">${type.toUpperCase()}</h3>
+    <p>${desc}</p>
+    <button onclick="toggleChat(this)">Abrir Chat</button>
+    <div class="chat">
+      <div class="chatMessages"></div>
+      <input type="text" placeholder="Escreva sua mensagem...">
+      <button onclick="sendMessage(this)">Enviar</button>
+    </div>
+  `;
+  alertContainer.prepend(card);
+  document.getElementById('alertDesc').value = '';
+}
+
+function toggleChat(btn) {
+  const chat = btn.nextElementSibling;
+  chat.style.display = chat.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function sendMessage(btn) {
+  const chat = btn.parentElement;
+  const input = chat.querySelector('input');
+  const messages = chat.querySelector('.chatMessages');
+  if(input.value.trim() !== '') {
+    const msg = document.createElement('div');
+    msg.textContent = input.value;
+    messages.appendChild(msg);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+  }
+}
+</script>
+</body>
+</html>
